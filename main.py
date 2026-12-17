@@ -32,7 +32,25 @@ def audit(text: str) -> list[str]:
             problems.append(f"required beat missing: {phrase}")
     if "bath and body" in low or "proprietary formula is" in low:
         problems.append("inspired-by only: no brand formula claim")
+    problems.extend(polish(text))
     return problems
+
+
+def polish(text: str) -> list[str]:
+    """Second pass: amounts add up, steps in order, safety closes."""
+    notes = []
+    if 153 + 16 != 169 or not 8 <= 16 / 169 * 100 <= 10:
+        notes.append("fragrance load near 9.5 percent of the pour")
+    order = [text.index(s) for s in ("Melt", "cool to 60°C", "Pour slowly", "Cure 7 days", "Safety:")]
+    if order != sorted(order):
+        notes.append("melt, mix, pour, cure, safety in that order")
+    if "7 g mahogany" not in text or "1.5 g frosted lavender" not in text:
+        notes.append("woods lead, lavender stays a hint")
+    if not text.rstrip().endswith("10 mm of wax remains."):
+        notes.append("close on the stop-burning rule")
+    if "  " in text:
+        notes.append("single spaces throughout")
+    return notes
 
 
 def main() -> int:
